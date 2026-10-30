@@ -21,7 +21,7 @@ function updateTransform() {
         container.style.transform = `rotateX(${-rotation}deg)`;
     }
 
-    const index = Math.round((rotation % 360 + 360) % 360 / (360 / SLICE_COUNT)) % SLICE_COUNT;
+    const index = Math.round((rotation % 360 + 360) % 360 / (360 / sliceCount)) % sliceCount;
 
     if (index !== lastIndex) {
         playBoop(); 
@@ -37,7 +37,13 @@ window.applyNames = function applyNames() {
     if(lines.length === 0) lines.push("EMPTY");
 
     sliceItems = []; sliceColors = []; container.innerHTML = '';
-    const totalSlices = SLICE_COUNT;
+    // One slice per entry (see state.js); lastIndex reset so the header redraws.
+    sliceCount = Math.min(SLICE_MAX, Math.max(SLICE_MIN, lines.length));
+    lastIndex = -1;
+    const totalSlices = sliceCount;
+    // The flat wheel's 60 px slices were sized for 48; thinner for more, so a
+    // 100-slice wheel does not stack each slice over its neighbours.
+    const flatScale = SLICE_MIN / totalSlices;
 
     for (let i = 0; i < totalSlices; i++) {
         sliceItems.push(lines[i % lines.length]);
@@ -58,6 +64,11 @@ window.applyNames = function applyNames() {
             div.style.backgroundColor = sliceColors[i] = color;
             prevColor = color;
 
+            if (flatScale < 1) {
+                div.style.height = `${60 * flatScale}px`;
+                div.style.top = `${-30 * flatScale}px`;
+                div.style.fontSize = `${(1.1 * Math.max(0.5, flatScale)).toFixed(2)}rem`;
+            }
             div.style.transform = `rotate(${i * (360/totalSlices)}deg)`;
             container.appendChild(div);
         });

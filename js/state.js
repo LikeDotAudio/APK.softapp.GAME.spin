@@ -7,8 +7,8 @@
  * That is the whole mechanism; there is no module system and none is needed.
  *
  * OWNS: the drum's rotation and velocity, the drag gesture, the rendered slice
- * text and colours, and the three display toggles. SLICE_COUNT is the drum's
- * geometry and is read, never written.
+ * text and colours, and the three display toggles. sliceCount is the drum's
+ * geometry: applyNames() sets it from the list, everything else reads it.
  *
  * MUST NOT mirror any of it onto `window`. Fourteen `window.x = x` lines used
  * to sit at the bottom of this file; because they copy a value rather than
@@ -18,11 +18,16 @@
  * reach IS exported on `window` -- see controls.js -- but state never is.
  */
 
-// How many panels the drum has. This was `const count = 48` in updateTransform()
-// and `const totalSlices = 48` in applyNames(), with a <title> and a built-in
-// list generator that both said 100 -- so the wheel silently showed the first 48
-// entries of a hundred-item list and nothing said why.
-const SLICE_COUNT = 48;
+// How many panels the drum has: one per entry, never fewer than SLICE_MIN and
+// never more than SLICE_MAX. It was a fixed 48 -- first as two literals, then
+// as one constant -- while the built-in Activities and Food lists hold 100
+// entries, so entries 49-100 were never on the wheel at all. A short list is
+// repeated round to SLICE_MIN so the wheel still looks like a wheel; a list
+// longer than SLICE_MAX shows its first SLICE_MAX entries. Set by applyNames(),
+// read by everything else.
+const SLICE_MIN = 48;
+const SLICE_MAX = 100;
+let sliceCount = SLICE_MIN;
 
 let rotation = 0, velocity = 0, isDragging = false;
 let lastY = 0, lastTime = 0;

@@ -23,7 +23,17 @@ function toggleMute() {
     }
 }
 
-function generateRandomNumbers() { nameInput.value = Array.from({length:SLICE_COUNT},(_,i)=>i+1).sort(()=>Math.random()-0.5).join('\n'); applyNames(); }
+/* Fisher-Yates. `sort(() => Math.random() - 0.5)` is not a uniform shuffle:
+   the comparator is inconsistent, so some orders come up far more than others. */
+function shuffle(arr) {
+    for (let i = arr.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [arr[i], arr[j]] = [arr[j], arr[i]];
+    }
+    return arr;
+}
+
+function generateRandomNumbers() { nameInput.value = shuffle(Array.from({length:SLICE_MIN},(_,i)=>i+1)).join('\n'); applyNames(); }
 function loadActivities() { nameInput.value = activitiesList; applyNames(); }
 function loadFood() { nameInput.value = foodList; applyNames(); }
 function loadUnfortunate() { nameInput.value = unfortunateList.join('\n'); applyNames(); }

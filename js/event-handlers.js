@@ -4,13 +4,15 @@
 function onStart(e) { 
     isDragging = true; 
     velocity = 0; 
-    lastY = e.clientY || e.touches[0].clientY; 
+    // A touch carries its point in touches[]; a mouse in clientY, which may be
+    // 0 at the top edge -- so ask which kind of event it is, not whether 0 is falsy.
+    lastY = e.touches ? e.touches[0].clientY : e.clientY; 
     lastTime = performance.now(); 
 }
 
 function onMove(e) {
     if (!isDragging) return;
-    const currentY = e.clientY || (e.touches ? e.touches[0].clientY : 0);
+    const currentY = e.touches ? e.touches[0].clientY : e.clientY;
     const currentTime = performance.now();
     const deltaY = currentY - lastY;
     
