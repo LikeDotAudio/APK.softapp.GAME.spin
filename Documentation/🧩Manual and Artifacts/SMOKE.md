@@ -13,4 +13,4 @@ Is `GAME.spin` deployed? Written by `.apk.scripts/smoke.py` from the module's ow
 
 Re-run: `python3 .apk.scripts/smoke.py PODS/POD.THIN/Softapps/GAMES/GAME.spin`
 
-<!-- smoke:sig b27c1b8561ae since 2026-10-30 12:51 EDT -->
+<!-- smoke:sig 8f631dcda90e since 2026-10-30 12:51 EDT -->
