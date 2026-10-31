@@ -27,7 +27,7 @@ function createDrumSlices(container, totalSlices, lines, sliceColors, sliceItems
         span.innerText = text;
         div.appendChild(span);
         
-        const color = getNextColor(i, prevColor);
+        const color = getNextColor(i, prevColor, totalSlices, sliceColors[0]);
         div.style.backgroundColor = sliceColors[i] = color;
         prevColor = color;
         

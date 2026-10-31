@@ -11,7 +11,7 @@
 | **Group** | Softapps → `GAMES` (submodule of `APK.softapp.GAMES`) |
 | **Launcher** | `Games` → `Chance` → *Spin* (`display.json`) |
 | **Manifest id** | `Games_Spin`, `kind: "web"`, `class: "artifact"`, `autostart: false` |
-| **Manifest topic** | `APK.audio/Gui/Display/Games_Spin` (declared in `display.json`; the page itself never connects to a broker) |
+| **Manifest topic** | `APK.audio/Gui/Display/Games_Spin` — the shell's address for this WINDOW (OsApi defaults it when absent; the desktop card shows it). The page itself never connects to a broker |
 | **Remote** | https://github.com/LikeDotAudio/APK.softapp.GAME.spin |
 
 ## 📂 Files
@@ -20,15 +20,16 @@
 | :-- | :-- |
 | `index.html` | Markup, the DOM handles every script shares, and the classic `<script>` tags in load order. `window.onload` calls `initEventListeners()`, `applyNames()`, `animate()` |
 | `css/style.css` | All styling: the config sidebar, the drum and flat modes, the light frame |
-| `js/state.js` | The shared mutable state and the only place it lives. `SLICE_MIN = 48`, `SLICE_MAX = 100`, `sliceCount`, rotation and velocity, the drag gesture, the toggles, the `AudioContext`, the 8-colour palette |
-| `js/colours.js` | `getNextColor()`: cycles the palette and never puts the same colour on two neighbouring slices |
-| `js/wheel-logic.js` | `applyNames()` builds the slices, `updateTransform()` turns the wheel, reads the slice under the pointer and plays the tick, `animate()` runs the friction loop (`FRICTION = 0.985`) |
+| `js/state.js` | The shared mutable state and the only place it lives. `SLICE_MIN = 48`, `SLICE_MAX = 100`, `sliceCount`, rotation and velocity, the drag gesture, the toggles, the 8-colour palette, and `ensureAudio()` — the `AudioContext`, made on the first unmute click |
+| `js/colours.js` | `getNextColor()`: cycles the palette and never puts the same colour on two neighbouring slices — including the last and the first, which touch on a wheel |
+| `js/wheel-logic.js` | `applyNames()` builds the slices, `updateTransform()` turns the wheel, reads the slice under the pointer (`sliceIndexAt()`) and plays the tick, `animate()` runs the friction loop (`FRICTION = 0.985`) |
 | `js/drum-logic.js` | `createDrumSlices()`: rotates each panel round the X axis and pushes it out by the radius, so the panels form a cylinder |
 | `js/event-handlers.js` | Mouse and touch drag (a flick sets the velocity) and re-layout on resize |
 | `js/controls.js` | The sidebar buttons, exported on `window` for the inline `onclick=` handlers |
 | `js/game-mode.js` | *Game Mode*: an 80-bulb chase-light frame (four strings of four lit bulbs, on a 40 ms timer) |
 | `js/List-Activities.js`, `js/List-Food.js`, `js/List-Unfortunate.js` | The built-in lists (100, 100 and 20 entries) |
 | `display.json` | Launcher manifest. `app` = `APK:Softapps/GAMES/GAME.spin/index.html` |
+| `test/wheel.test.js` | `node --test`: slice under the pointer, the neighbour-colour rule round the whole wheel, the lazy `AudioContext`, the manifest description |
 
 ## ⚙️ What it does
 
@@ -41,7 +42,7 @@
 - **Run on its own**: open `index.html` in a browser. It loads relative `css/` and `js/` files, which works from `file://`.
 - **In the OS**: Launch Pad → *Games* → *Chance* → *Spin*. The OS frames the `app` path in an iframe (`OS/Apps/Web/mount-web-app/mount-web-app.js`).
 - **Build**: none.
-- **Tests**: none in the repo. A quick parse check: `for f in js/*.js; do node --check "$f"; done`.
+- **Tests**: `node --test` in this folder (Node 18+, no dependencies) runs `test/wheel.test.js` against the real `js/` files in load order.
 - **Deploying an edit**: softapps are baked into the web-static image only. After a change, run `up-stack.sh WEB.Frontend-Assets` — see [Delivery](Documentation/🌍Publishing/DELIVERY.md).
 - **Wiki**: [Documentation/README.md](Documentation/README.md) — [principles](Documentation/🏛Philosophy/PRINCIPLES.md), [architecture](Documentation/🧩Manual%20and%20Artifacts/ARCHITECTURE.md), [delivery](Documentation/🌍Publishing/DELIVERY.md).
 

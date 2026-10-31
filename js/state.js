@@ -34,5 +34,15 @@ let lastY = 0, lastTime = 0;
 let sliceItems = [], sliceColors = [], lastIndex = -1;
 let isMuted = true, isFlat = false, gameMode = false, lightSequence = 0;
 
-const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+/* Made on the first user gesture, not at load: a context created before any
+   gesture starts `suspended`, and its first ticks were silent. toggleMute()
+   (a click) calls ensureAudio(); playBoop() only runs once sound is on. */
+let audioCtx = null;
+function ensureAudio() {
+    const Ctx = typeof window !== 'undefined' && (window.AudioContext || window.webkitAudioContext);
+    if (!Ctx) return null;
+    if (!audioCtx) audioCtx = new Ctx();
+    if (audioCtx.state === 'suspended') audioCtx.resume();
+    return audioCtx;
+}
 const colors = ['#C71C22', '#E25822', '#E9B100', '#008C45', '#009ECA', '#004B98', '#663399', '#D1225B'];

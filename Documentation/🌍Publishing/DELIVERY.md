@@ -4,7 +4,7 @@ How `GAME.spin` is built, checked and shipped, and where it lands.
 
 ## Build and check
 
-There is no build: `index.html`, `css/` and `js/` are served as they sit in the repo. There is no CI workflow and no test suite in this repo. The check used on 2026-10-30 was a scripted headless-Chrome run (Chrome DevTools Protocol) of the page, asserting on the DOM and on page errors:
+There is no build: `index.html`, `css/` and `js/` are served as they sit in the repo. There is no CI workflow; the unit tests are `node --test` in this folder (`test/wheel.test.js`). The check used on 2026-10-30 was a scripted headless-Chrome run (Chrome DevTools Protocol) of the page, asserting on the DOM and on page errors:
 
 * load *Activities*: 100 slices, 100 distinct entries, in drum and in flat mode (flat slices 28.8 px tall); *Unfortunate* (20 entries): 48 slices;
 * a mousedown at `clientY` 0 raises no page error (it threw `Cannot read properties of undefined (reading '0')` before);
@@ -20,5 +20,15 @@ There is no public live URL: no workflow publishes this repo to a site.
 
 ## Not automated
 
-* No tests and no CI: the headless-Chrome check above is run by hand.
+* No CI: `node --test` and the headless-Chrome check above are run by hand.
 * Pushing, bumping the parent pointers and rebuilding the web-static image are manual steps.
+
+## Delivered from the 2026-10-30 audit
+
+GAME.spin is a softapp tile in the APK:OS Launch Pad (Games → Chance), served from the web-static image.
+
+- **Unit tests for the wheel** — `sliceIndexAt()` pulled out of `updateTransform()` in `js/wheel-logic.js`; `test/wheel.test.js` (`node --test`, 6 cases) checks it at centres, halfway points, negative and multi-turn rotation and for every count 48–100, and checks `getNextColor()`. The test found a real bug: the last slice could match the first (49 slices on 8 colours), and they touch on a wheel; `getNextColor(index, prev, total, first)` now avoids both neighbours, and both callers pass them. 6/6 pass.
+- **Manifest description fixed** — `display.json` now says 48–100 slices (one per entry, short lists repeated to 48, long ones cut at 100), matching `SLICE_MIN`/`SLICE_MAX`; asserted by the test.
+- **Manifest `topic`** — Kept by design: it is the shell's window address (`APK.audio/Gui/Display/<id>`), defaulted by OsApi and shown on the desktop card, not a bus promise; written down in ARCHITECTURE.md.
+- **AudioContext on the first gesture** — `js/state.js` no longer constructs it at load; `ensureAudio()` creates/resumes it inside the unmute click (`toggleMute()` in `js/controls.js`) and `playBoop()` uses it. Verified by the "not created at load" test and `node --check js/*.js`.
+- **Functions on `window` for inline handlers** — Kept by design: the `js/` files are classic scripts sharing one global scope in `index.html` load order, with no build; only functions an inline `onclick=` reaches are exported and state never is (`js/state.js` header, README "One owner for state").

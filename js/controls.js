@@ -17,6 +17,7 @@ function toggleWheelType() {
 
 function toggleMute() {
     isMuted = !isMuted;
+    if (!isMuted) ensureAudio(); // inside the click: the gesture a browser needs
     const muteBtn = document.getElementById('mute-btn');
     if (muteBtn) {
         muteBtn.innerText = isMuted ? "Unmute Sound" : "Mute Sound";

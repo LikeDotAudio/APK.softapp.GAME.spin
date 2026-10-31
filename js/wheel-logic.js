@@ -4,7 +4,8 @@ const FRICTION = 0.985;
 
 function playBoop() {
     if (isMuted) return;
-    if (audioCtx.state === 'suspended') audioCtx.resume();
+    const audioCtx = ensureAudio();
+    if (!audioCtx) return;
     const osc = audioCtx.createOscillator();
     const gain = audioCtx.createGain();
     osc.type = 'sine'; 
@@ -14,6 +15,13 @@ function playBoop() {
     osc.connect(gain); gain.connect(audioCtx.destination);
     osc.start(); osc.stop(audioCtx.currentTime + 0.1);
 }
+/* Which slice is under the pointer at `rotationDeg`, for a wheel of `count`
+   slices. Slice i is centred on i * (360/count) degrees, so the pointer is on
+   the nearest centre; negative and multi-turn rotations fold into one turn. */
+function sliceIndexAt(rotationDeg, count) {
+    return Math.round((rotationDeg % 360 + 360) % 360 / (360 / count)) % count;
+}
+
 function updateTransform() {
     if (isFlat) {
         container.style.transform = `rotate(${-rotation}deg)`;
@@ -21,7 +29,7 @@ function updateTransform() {
         container.style.transform = `rotateX(${-rotation}deg)`;
     }
 
-    const index = Math.round((rotation % 360 + 360) % 360 / (360 / sliceCount)) % sliceCount;
+    const index = sliceIndexAt(rotation, sliceCount);
 
     if (index !== lastIndex) {
         playBoop(); 
@@ -60,7 +68,7 @@ window.applyNames = function applyNames() {
             span.innerText = text;
             div.appendChild(span);
 
-            const color = getNextColor(i, prevColor);
+            const color = getNextColor(i, prevColor, totalSlices, sliceColors[0]);
             div.style.backgroundColor = sliceColors[i] = color;
             prevColor = color;
 
