@@ -4,6 +4,10 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Precision Game Wheel — 48 to 100 Slices</title>
+    <!-- THE ONE SOFTAPP CLIENT (vendored): the help panel and the
+         what-happened / why / do-this card. -->
+    <script src="vendor/apk-contracts/apk-contracts.global.js"></script>
+    <script src="vendor/apk-softapp/apk-softapp.js"></script>
     <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
@@ -27,6 +31,7 @@
         <button class="primary-btn" onclick="applyNames()">Update Wheel</button>
         <textarea id="nameInput">EDDIE&#10;ALEX&#10;ELIZABETH&#10;ANTHONY</textarea>
         <button style="background:#ffcc00; color: black;" onclick="autoSpin()">Auto Spin</button>
+        <button class="utility-btn" onclick="window.APKSoftapp && window.APKSoftapp.help()" title="Inputs, outputs and controls (F1)">? Help (F1)</button>
     </div>
 
     <div id="viewport">
@@ -68,6 +73,40 @@
 <script src="js/event-handlers.js"></script>
 <script src="js/game-mode.js"></script>
 <script>
+    /* What the page takes in, puts out and lets you do. The SDK's own ? button
+       sits bottom-left, where Hide Config already is, so the panel opens from
+       the Help button in the config instead (help: false) and F1 here. */
+    if (window.APKSoftapp) {
+        window.APKSoftapp.describe({
+            name: 'Spin',
+            does: 'A prize drum (or flat wheel) of 48 to 100 slices, one per entry, flicked by hand; the pointer picks the winner.',
+            inputs: [
+                { name: 'Entries', from: 'the list box, one per line; fewer than 48 repeat round the drum, past 100 are left off' },
+                { name: 'Built-in lists', from: 'Random 1-48, Activities, Food, Unfortunate (in the page; nothing is loaded)' },
+            ],
+            outputs: [
+                { name: 'Winner', to: 'the header over the drum: the entry under the pointer, in its slice colour' },
+                { name: 'Tick', to: 'a short tone per slice passing the pointer, once sound is unmuted (Web Audio)' },
+            ],
+            controls: [
+                { name: 'Drag the drum up / down', how: 'mouse or finger: turn it; let go while moving to flick it' },
+                { name: 'Auto Spin', how: 'flick it at a random speed and hide the config' },
+                { name: 'Update Wheel', how: 'rebuild the slices from the list box (Clear List empties the box)' },
+                { name: 'Random 1-48 / Activities / Food / Unfortunate', how: 'fill the list and rebuild' },
+                { name: 'SWITCH TO FLAT / DRUM MODE', how: 'a flat wheel turning round, or a drum turning over' },
+                { name: 'Game Mode', how: 'chasing lights round the frame' },
+                { name: 'Unmute / Mute Sound', how: 'the tick on or off' },
+                { name: 'Hide / Show Config', how: 'bottom-left: the side panel away or back' },
+                { name: 'F1 / ? Help', how: 'this panel; Esc closes it' },
+            ],
+            problems: ['unsupported_browser', 'out_of_range'],
+            help: false,
+        });
+        window.addEventListener('keydown', (e) => {
+            if (e.key === 'F1') { e.preventDefault(); window.APKSoftapp.help(); }
+            else if (e.key === 'Escape') window.APKSoftapp.help(false);
+        });
+    }
     window.onload = () => {
         initEventListeners();
         applyNames(); 

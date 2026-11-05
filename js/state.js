@@ -41,7 +41,7 @@ let audioCtx = null;
 function ensureAudio() {
     const Ctx = typeof window !== 'undefined' && (window.AudioContext || window.webkitAudioContext);
     if (!Ctx) return null;
-    if (!audioCtx) audioCtx = new Ctx();
+    if (!audioCtx) { try { audioCtx = new Ctx(); } catch (e) { return null; } }
     if (audioCtx.state === 'suspended') audioCtx.resume();
     return audioCtx;
 }

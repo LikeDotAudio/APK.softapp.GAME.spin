@@ -17,7 +17,14 @@ function toggleWheelType() {
 
 function toggleMute() {
     isMuted = !isMuted;
-    if (!isMuted) ensureAudio(); // inside the click: the gesture a browser needs
+    // Inside the click: the gesture a browser needs. No Web Audio here means
+    // the button would say "Mute Sound" over silence, so say why instead.
+    if (!isMuted && !ensureAudio()) {
+        isMuted = true;
+        if (window.APKSoftapp) window.APKSoftapp.showProblem('unsupported_browser', { subject: 'Spin sound',
+            detail: 'This browser has no Web Audio (AudioContext), so the tick cannot play.',
+            fix: ['The wheel works without sound; open the page in a current Chrome, Edge, Firefox or Safari for the tick.'] });
+    }
     const muteBtn = document.getElementById('mute-btn');
     if (muteBtn) {
         muteBtn.innerText = isMuted ? "Unmute Sound" : "Mute Sound";

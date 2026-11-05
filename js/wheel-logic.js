@@ -47,6 +47,13 @@ window.applyNames = function applyNames() {
     sliceItems = []; sliceColors = []; container.innerHTML = '';
     // One slice per entry (see state.js); lastIndex reset so the header redraws.
     sliceCount = Math.min(SLICE_MAX, Math.max(SLICE_MIN, lines.length));
+    // A list past SLICE_MAX loses its tail from the wheel: say so once per length.
+    if (lines.length > SLICE_MAX && lines.length !== applyNames.warnedFor && window.APKSoftapp) {
+        applyNames.warnedFor = lines.length;
+        window.APKSoftapp.showProblem('out_of_range', { subject: 'Wheel list',
+            detail: `The list has ${lines.length} entries; the wheel holds ${SLICE_MAX}, so entries ${SLICE_MAX + 1}-${lines.length} are not on it.`,
+            fix: [`Trim the list to ${SLICE_MAX} lines (or split it across two spins), then press Update Wheel.`] });
+    }
     lastIndex = -1;
     const totalSlices = sliceCount;
     // The flat wheel's 60 px slices were sized for 48; thinner for more, so a
