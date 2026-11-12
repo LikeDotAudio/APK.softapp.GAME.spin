@@ -33,5 +33,14 @@ GAME.spin is a softapp tile in the APK:OS Launch Pad (Games → Chance), served 
 - **AudioContext on the first gesture** — `js/state.js` no longer constructs it at load; `ensureAudio()` creates/resumes it inside the unmute click (`toggleMute()` in `js/controls.js`) and `playBoop()` uses it. Verified by the "not created at load" test and `node --check js/*.js`.
 - **Functions on `window` for inline handlers** — Kept by design: the `js/` files are classic scripts sharing one global scope in `index.html` load order, with no build; only functions an inline `onclick=` reaches are exported and state never is (`js/state.js` header, README "One owner for state").
 
+## Delivered 2026-11-11 – 2026-11-12
+
+From this repository's own commits (the commit message is the record):
+
+- vendor: apk-contracts web bundle refreshed from contracts/generated/web (report.ts: LogLine + ProblemRecord, System/Problems family) (`728b0b0`)
+- vendor/apk-softapp: re-vendored — every problem card is reported through the SDK (ROAD-3695 step 2) (`9de8780`)
+- vendor: apk-contracts web bundle refreshed from contracts/generated/web (five report codes, ROAD-3695; unit-gate, ROAD-3684) (`e13887b`)
+- re-vendor apk-contracts web bundle: contracts 2.4.0 retires APK.audio/Tests/{suite} (ROAD-3729) (`b63b645`)
+
 ## Releases
 - **Released `2.0.0`, tag `v2.0.0`** (2026-11-01, ROAD-3452, the owner's V2) — no SDK pin; every manifest says 2.0.0; GitHub release `v2.0.0`.
