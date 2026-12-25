@@ -1,5 +1,7 @@
 # GAME.spin
 
+Documentation: [Manual](Documentation/%F0%9F%A7%A9Manual%20and%20Artifacts/MANUAL.md) · [Contracts](Documentation/%F0%9F%A4%9DStandards%20and%20Protocols/CONTRACTS.md) · [Character](Documentation/%F0%9F%8F%9BPhilosophy/CHARACTER.md) · [Development ideas](Documentation/%F0%9F%92%A1Notes%20and%20Ideas/DEVELOPMENT-IDEAS.md)
+
 > 🎡 **Spin**: a prize drum of 48 to 100 slices you flick with the mouse or a finger. It takes a pasted list or one of the built-in lists and shows the slices as 3D panels on a cylinder, or as a flat wheel. Its only output is the line it stops on. It needs no build and puts nothing on the bus.
 
 ---
