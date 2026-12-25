@@ -14,7 +14,7 @@ Spin is a prize drum or wheel. It picks one line from your list.
 
 ![The prize drum with a random list of 1 to 48 and the configuration panel](../%F0%9F%93%B8Shots/prize-drum.png)
 
-The left panel has the list and the buttons. The drum is on the right. The box above the drum shows the line under the pointer. The picture was made after **Random 1-48**.
+The left panel has the list and the buttons. The drum is on the right. The box above the drum shows the line under the pointer. The picture shows the page after **Random 1-48**.
 
 ## Spin
 
@@ -44,5 +44,5 @@ The left panel has the list and the buttons. The drum is on the right. The box a
 ## Limits
 
 - The wheel has 48 to 100 slices.
-- Nothing is saved.
+- The game saves nothing.
 - The page does not record results.
